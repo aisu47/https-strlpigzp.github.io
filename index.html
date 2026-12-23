@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>你的危险人格开关</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:#0a0910;color:#f3efe9;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    min-height:100vh;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(720px 420px at 85% -5%,rgba(190,24,60,.20),transparent 60%),
+               radial-gradient(640px 420px at -10% 32%,rgba(88,40,160,.16),transparent 60%),
+               radial-gradient(560px 380px at 110% 78%,rgba(14,90,80,.14),transparent 60%);}
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:26px 18px 56px}
+  .serif{font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none!important}
+
+  /* ---------- home ---------- */
+  .meta{font-size:12.5px;letter-spacing:.14em;color:#b9b2a6;text-align:center}
+  h1{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:clamp(34px,9vw,54px);
+     line-height:1.18;text-align:center;margin:14px 0 10px;font-weight:900}
+  h1 .red{color:#ff4d5e}
+  .sub{text-align:center;color:#cfc9bd;font-size:15.5px;line-height:1.75;margin:0 auto 26px;max-width:520px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pcard{border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 10px 12px;
+    min-height:216px;color:#fff;text-align:center;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;transition:transform .15s ease}
+  .pcard:active{transform:scale(.97)}
+  .pcard::after{content:attr(data-ghost);position:absolute;right:-6px;top:34px;
+    font-family:"Songti SC","STSong",serif;font-size:64px;font-weight:900;
+    color:rgba(255,255,255,.10);line-height:1;pointer-events:none}
+  .grade{display:inline-block;font-size:10.5px;letter-spacing:.08em;padding:3px 9px;border-radius:999px;
+    background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.28);white-space:nowrap}
+  .pcard .pname{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:clamp(19px,5.4vw,27px);
+    font-weight:900;margin:12px 0 4px;letter-spacing:.04em;white-space:nowrap}
+  .pcard .pname.long{font-size:clamp(15px,4.4vw,23px);letter-spacing:0}
+  .pcard .rare{font-size:10.5px;white-space:nowrap;color:rgba(255,255,255,.78);letter-spacing:.06em}
+  .pcard .quote{margin-top:auto;padding-top:14px;font-family:"Songti SC","STSong",serif;font-style:italic;
+    font-size:12px;line-height:1.65;color:rgba(255,255,255,.94)}
+  .pcard .pfoot{margin-top:12px;padding-top:9px;width:100%;border-top:1px solid rgba(255,255,255,.30);
+    font-size:9px;letter-spacing:.04em;color:rgba(255,255,255,.68);white-space:nowrap}
+  .start{display:block;width:100%;margin:28px 0 14px;padding:17px;border:0;border-radius:16px;
+    background:linear-gradient(135deg,#e11d3c,#9f1239);color:#fff;font-size:18px;font-weight:800;
+    letter-spacing:.06em;box-shadow:0 12px 30px rgba(190,24,60,.35);min-height:56px}
+  .start:active{transform:scale(.985)}
+  .note{text-align:center;color:#8f897d;font-size:12.5px;line-height:1.7;margin:0}
+  .how{display:flex;gap:10px;margin:22px 0 4px}
+  .how div{flex:1;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+    border-radius:14px;padding:13px 12px;text-align:center}
+  .how b{display:block;font-size:19px;margin-bottom:3px}
+  .how span{font-size:12px;color:#b9b2a6;line-height:1.5;display:block}
+
+  /* ---------- quiz ---------- */
+  .qtop{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .back{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#f3efe9;
+    border-radius:999px;padding:9px 16px;font-size:14px;min-height:40px}
+  .back:disabled{opacity:.32}
+  .qcount{font-size:14px;color:#b9b2a6;letter-spacing:.1em}
+  .qcount b{color:#ff4d5e;font-size:17px}
+  .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;margin:12px 0 30px}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,#9f1239,#ff4d5e);transition:width .35s ease}
+  .qtext{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:clamp(23px,6.2vw,31px);
+    font-weight:800;line-height:1.5;margin:0 0 8px}
+  .qhint{color:#8f897d;font-size:13.5px;margin:0 0 24px}
+  .opt{display:flex;gap:13px;align-items:flex-start;width:100%;text-align:left;margin-bottom:12px;
+    background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);color:#f3efe9;
+    border-radius:16px;padding:17px 16px;font-size:16px;line-height:1.65;min-height:58px;
+    transition:border-color .15s,background .15s}
+  .opt .letter{flex:0 0 auto;width:28px;height:28px;border-radius:50%;margin-top:1px;
+    border:1.5px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;
+    font-size:13.5px;font-weight:700;color:#cfc9bd}
+  .opt.sel{border-color:#ff4d5e;background:rgba(225,29,60,.14)}
+  .opt.sel .letter{background:#e11d3c;border-color:#e11d3c;color:#fff}
+  .opt:active{transform:scale(.99)}
+
+  /* ---------- result ---------- */
+  .rcard{border-radius:24px;padding:30px 24px 26px;color:#fff;position:relative;overflow:hidden;
+    border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 50px rgba(0,0,0,.45)}
+  .rcard::after{content:attr(data-ghost);position:absolute;right:-14px;top:56px;
+    font-family:"Songti SC","STSong",serif;font-size:150px;font-weight:900;
+    color:rgba(255,255,255,.10);line-height:1;pointer-events:none}
+  .rcard .grade{font-size:12px;padding:5px 13px}
+  .rcard .rname{font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    font-size:clamp(42px,12vw,62px);font-weight:900;letter-spacing:.05em;margin:16px 0 6px;line-height:1.15}
+  .rcard .rare{font-size:13px;color:rgba(255,255,255,.85);letter-spacing:.05em}
+  .rcard .rquote{font-family:"Songti SC","STSong",serif;font-style:italic;font-size:18.5px;
+    line-height:1.8;margin:24px 0 4px;max-width:92%}
+  .danger{display:flex;align-items:flex-end;gap:16px;margin-top:26px;padding-top:20px;
+    border-top:1px solid rgba(255,255,255,.28)}
+  .danger .num{font-family:"Songti SC","STSong",serif;font-size:56px;font-weight:900;line-height:1}
+  .danger .lab{font-size:12.5px;letter-spacing:.14em;color:rgba(255,255,255,.85);margin-bottom:7px}
+  .danger .dbar{flex:1;height:9px;border-radius:99px;background:rgba(0,0,0,.30);overflow:hidden;margin-bottom:10px}
+  .danger .dbar i{display:block;height:100%;border-radius:99px;background:#fff}
+  .switchline{margin-top:16px;font-size:15px;line-height:1.7}
+  .switchline b{background:rgba(0,0,0,.28);padding:2px 10px;border-radius:8px;white-space:nowrap}
+  section.blk{margin-top:30px}
+  section.blk h2{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-size:21px;margin:0 0 13px}
+  section.blk p{color:#ddd7ca;font-size:15.5px;line-height:1.9;margin:0}
+  .trig{display:flex;flex-wrap:wrap;gap:9px}
+  .trig span{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);
+    padding:9px 14px;border-radius:999px;font-size:14px}
+  .comp-row{display:flex;align-items:center;gap:12px;margin-bottom:11px;font-size:14.5px}
+  .comp-row .cn{flex:0 0 104px}
+  .comp-row .cb{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+  .comp-row .cb i{display:block;height:100%;border-radius:99px}
+  .comp-row .cp{flex:0 0 46px;text-align:right;color:#cfc9bd;font-variant-numeric:tabular-nums}
+  .hidden-card{border-radius:18px;padding:20px;color:#fff;border:1px solid rgba(255,255,255,.2);
+    display:flex;align-items:center;gap:16px}
+  .hidden-card .hn{font-family:"Songti SC","STSong",serif;font-size:27px;font-weight:900;white-space:nowrap}
+  .hidden-card .hq{font-family:"Songti SC","STSong",serif;font-style:italic;font-size:14.5px;line-height:1.7;color:rgba(255,255,255,.93)}
+  .brakes{margin:0;padding:0;list-style:none}
+  .brakes li{position:relative;padding:0 0 13px 26px;color:#ddd7ca;font-size:15.5px;line-height:1.8}
+  .brakes li::before{content:"";position:absolute;left:2px;top:11px;width:9px;height:9px;
+    border-radius:3px;background:#ff4d5e;transform:rotate(45deg)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:34px}
+  .actions button{padding:16px 8px;border-radius:15px;font-size:16px;font-weight:750;min-height:54px}
+  .btn-save{grid-column:1/-1;border:0;background:linear-gradient(135deg,#e11d3c,#9f1239);color:#fff;
+    box-shadow:0 12px 28px rgba(190,24,60,.32)}
+  .btn-ghost{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.16);color:#f3efe9}
+  .actions button:active{transform:scale(.98)}
+  .disc{margin-top:26px;color:#8f897d;font-size:12.5px;line-height:1.8;text-align:center}
+
+  /* modal + toast + save overlay */
+  .mask{position:fixed;inset:0;background:rgba(4,3,8,.78);z-index:40;display:flex;
+    align-items:center;justify-content:center;padding:20px}
+  .sheet{max-width:420px;width:100%;border-radius:22px;padding:28px 24px;color:#fff;position:relative;
+    border:1px solid rgba(255,255,255,.22);overflow:hidden}
+  .sheet .pname{font-family:"Songti SC","STSong",serif;font-size:38px;font-weight:900;margin:14px 0 6px}
+  .sheet .quote{font-family:"Songti SC","STSong",serif;font-style:italic;font-size:17px;line-height:1.8;margin:16px 0}
+  .sheet p{font-size:14.5px;line-height:1.85;color:rgba(255,255,255,.92);margin:0 0 8px}
+  .sheet .close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-size:17px}
+  .sheet .go{width:100%;margin-top:18px;padding:15px;border:0;border-radius:14px;background:#fff;
+    color:#17131f;font-size:16px;font-weight:800;min-height:52px}
+  .toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(20px);background:#f3efe9;color:#17131f;padding:12px 20px;
+    border-radius:999px;font-size:14.5px;font-weight:650;z-index:60;opacity:0;pointer-events:none;
+    transition:opacity .25s,transform .25s;white-space:nowrap;max-width:92vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .saveov{position:fixed;inset:0;background:rgba(4,3,8,.92);z-index:50;overflow:auto;
+    padding:22px 18px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:center}
+  .saveov p{color:#f3efe9;font-size:15.5px;line-height:1.7;margin:4px 0 16px}
+  .saveov img{width:min(100%,420px);border-radius:16px;display:block;margin:0 auto}
+  .saveov button{margin-top:18px;padding:14px 34px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);
+    background:transparent;color:#fff;font-size:15.5px;min-height:50px}
+  @media (max-width:420px){
+    .pcard{min-height:196px;padding:12px 7px 11px;border-radius:14px}
+    .pcard .quote{font-size:11px}
+    .grade{font-size:9.5px;padding:3px 7px}
+    .comp-row .cn{flex-basis:92px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <main id="home">
+    <p class="meta">20 道场景题 9 种隐藏人格 约 3 分钟</p>
+    <h1>九大隐藏<span class="red">危险人格</span>，<br>你是哪种？</h1>
+    <p class="sub">平时看着挺正常，一被触发就像换了个人？<br>先在九张卡里猜一个，再测测你的开关是哪一个。</p>
+    <div class="grid" id="grid"></div>
+    <div class="how">
+      <div><b>20 题</b><span>全是日常场景<br>凭第一反应选</span></div>
+      <div><b>9 种</b><span>主开关 + 隐藏开关<br>还有成分占比</span></div>
+      <div><b>结果卡</b><span>彩色大卡<br>可保存晒图</span></div>
+    </div>
+    <button class="start" id="startBtn">开始测我的开关</button>
+    <p class="note">趣味娱乐测试：NPD、BPD 等是网络热词式速写，不是临床诊断，也别拿结果给别人贴标签。<br>卡上百分比为娱乐稀有度设定，不是真实人口比例。答案只在本页计算，不上传。</p>
+  </main>
+
+  <!-- QUIZ -->
+  <main id="quiz" class="hidden">
+    <div class="qtop">
+      <button class="back" id="backBtn">← 上一题</button>
+      <span class="qcount"><b id="qNow">1</b> / 20</span>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <p class="qtext" id="qText"></p>
+    <p class="qhint">凭第一反应选，别想太久——开关都是下意识按下去的。</p>
+    <div id="opts"></div>
+  </main>
+
+  <!-- RESULT -->
+  <main id="result" class="hidden">
+    <div class="rcard" id="rcard">
+      <span class="grade" id="rGrade"></span>
+      <div class="rname" id="rName"></div>
+      <div class="rare" id="rRare"></div>
+      <p class="rquote" id="rQuote"></p>
+      <div class="danger">
+        <div><div class="lab">危险指数</div><div class="num" id="rDanger">0</div></div>
+        <div class="dbar"><i id="rDangerBar"></i></div>
+      </div>
+      <p class="switchline">你的主开关：<b id="rSwitch"></b></p>
+    </div>
+
+    <section class="blk"><h2>这就是你</h2><p id="rDesc"></p></section>
+    <section class="blk"><h2>最容易被触发的场景</h2><div class="trig" id="rTrig"></div></section>
+    <section class="blk"><h2>你的危险成分占比</h2><div id="rComp"></div></section>
+    <section class="blk"><h2>隐藏开关</h2>
+      <div class="hidden-card" id="hiddenCard">
+        <div><span class="grade" id="hGrade"></span><div class="hn" id="hName"></div></div>
+        <p class="hq" id="hQuote"></p>
+      </div>
+      <p style="margin-top:13px" id="hDesc"></p>
+    </section>
+    <section class="blk"><h2>刹车建议</h2><ul class="brakes" id="rBrakes"></ul></section>
+
+    <div class="actions">
+      <button class="btn-save" id="saveBtn">保存结果卡</button>
+      <button class="btn-ghost" id="copyBtn">复制晒图配文</button>
+      <button class="btn-ghost" id="againBtn">再测一次</button>
+    </div>
+    <p class="disc">本测试为趣味娱乐，结果是夸张化的人格速写；NPD、BPD 等为网络热词，不是人格障碍或任何心理诊断，百分比为娱乐稀有度设定、非真实比例。<br>开关人人都有，重要的是知道它在哪、怎么刹车。</p>
+  </main>
+</div>
+
+<div class="mask hidden" id="mask">
+  <div class="sheet" id="sheet">
+    <button class="close" id="sheetClose" aria-label="关闭">✕</button>
+    <span class="grade" id="sGrade"></span>
+    <div class="pname" id="sName"></div>
+    <div class="rare" id="sRare" style="font-size:12.5px;color:rgba(255,255,255,.85)"></div>
+    <p class="quote" id="sQuote"></p>
+    <p id="sDesc"></p>
+    <button class="go" id="sheetGo">测测我是不是这种</button>
+  </div>
+</div>
+
+<div class="saveov hidden" id="saveOv">
+  <p>长按下面的图片，选「存储图像」就能存进相册</p>
+  <img id="saveImg" alt="你的危险人格开关结果卡">
+  <br><button id="saveClose">关 闭</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var TYPES = [
+ {key:"self", name:"自虐狂", grade:"B 级", level:"潜在风险", rare:"约 19.7%",
+  quote:"“明明可以放过自己，我偏要把昨天的事再审一遍。”",
+  desc:"你不是不难受，你是习惯把难受往自己身上揽。明明是别人的问题，你先反思自己；明明已经很累了，还觉得自己不够努力。你的危险不在外面，在里面——内耗久了，电量会悄悄见底。",
+  sw:"被冷落 / 被否定", triggers:["消息被晾着","当众被开玩笑","努力没被看见"],
+  brakes:["复盘超过十分钟就喊停：把事实和猜测分开写下来。","累了就直说累，别用熬夜证明自己值得。","如果低落持续很久、影响生活，找信任的人或专业人士聊聊，不丢人。"],
+  grad:["#6b8296","#31465a"], ghost:"虐"},
+ {key:"yandere", name:"病娇", grade:"S 级", level:"致命危险", rare:"约 3.4%",
+  quote:"“你可以有你的世界，但请把我放在你世界的入口。”",
+  desc:"你喜欢一个人，就想把他放进自己世界的正中央。占有欲强、雷达灵敏，对方一点风吹草动你都能察觉。爱得浓烈是你的魅力，但把人攥太紧，对方先喘不过气，你也睡不好觉。",
+  sw:"喜欢的人有别人", triggers:["对方和异性聊天","消息回复变慢","朋友有了新圈子"],
+  brakes:["想查岗时先等二十分钟，冲动会自己降温。","把“你在哪”换成“我有点想你”，效果完全不同。","给自己留一个不围着对方转的爱好，世界大一点，心就稳一点。"],
+  grad:["#b31245","#5e0a2a"], ghost:"娇"},
+ {key:"schemer", name:"腹黑怪", grade:"S 级", level:"极度危险", rare:"约 3.7%",
+  quote:"“表面上我最好说话，背地里我把每句话都存了档。”",
+  desc:"你表面风平浪静，心里早已排兵布阵。吃过的亏你都记得，谁欠你什么你门儿清，只是从不当场发作。你的危险是延迟生效的——等别人反应过来，你已经把局布完了。",
+  sw:"被算计 / 被轻视", triggers:["功劳被抢","被人当面一套背后一套","好意被当理所当然"],
+  brakes:["记仇可以，但给账本设个过期日，别背一辈子。","能当面说清的小事就当面说，省得夜里加戏。","把算计的脑力分一半给自己的目标，收益更高。"],
+  grad:["#145c46","#063528"], ghost:"怪"},
+ {key:"spotlight", name:"NPD", grade:"S 级", level:"极度危险", rare:"约 4.4%",
+  quote:"“掌声可以迟到，但最好别缺席。”",
+  desc:"名字借的是网络热词，不是临床判断。你天生适合站在光里，被注视时整个人都在发亮；可一旦被忽略、被比下去，落差感立刻拉满。你要的不是虚荣，是确认自己重要——只是这份确认，最好别全靠别人给。",
+  sw:"被忽略 / 被比下去", triggers:["动态没人点赞","聚会被晾在一边","输给熟人"],
+  brakes:["没人鼓掌的日子，也给自己记一笔小成就。","少刷别人的高光时刻，你的舞台不在人家主页里。","把“我要被看见”换成“我要做成一件事”，光会自己来。"],
+  grad:["#5b21a8","#2a0a54"], ghost:"我"},
+ {key:"dominant", name:"抖 S", grade:"A 级", level:"高危", rare:"约 9.8%",
+  quote:"“乖一点听我的，局面就不会失控。”",
+  desc:"你享受主导的感觉：定规矩、带节奏、看对方被你逗得不知所措，你心里暗爽。气场强、反应快是你的招牌。只是玩笑和拿捏之间有条线——对方真不舒服时还不停，魅力就会变成压迫感。",
+  sw:"对方不听话 / 局面失控", triggers:["被人当众顶嘴","计划被别人改掉","对方故意挑衅你"],
+  brakes:["逗人之前先看对方脸色，笑不出来就收手。","把命令换成选择题：“听我的，还是听我的？”之外也留个真选项。","偶尔坐一次副驾驶，让别人带你一回。"],
+  grad:["#c81e3a","#6d0f22"], ghost:"S"},
+ {key:"control", name:"控制狂", grade:"A 级", level:"高危", rare:"约 11.4%",
+  quote:"“事情可以变，但请先经过我的批准。”",
+  desc:"你的世界要有序：时间表、清单、预案，一样不能少。事情按计划走你就安心，一有变量你全身警报。靠谱是你的招牌，但把生活管得太死，惊喜和松弛就都进不来了。",
+  sw:"计划被打乱", triggers:["临时改行程","对方迟到失联","事情不在掌控内"],
+  brakes:["每周留一个“无计划时段”，练习和变量共处。","提醒别人之前先数三秒，你的第三遍确认可能多余。","计划是工具不是枷锁，改一次天不会塌。"],
+  grad:["#b98a0e","#665004"], ghost:"控"},
+ {key:"explosive", name:"暴走", grade:"A 级", level:"高危", rare:"约 13.6%",
+  quote:"“平时我很好说话，红线一到，音量先失控。”",
+  desc:"你平时好说话，但忍耐是有额度的。额度刷完，情绪瞬间冲到顶格，话说出口就收不回来。你的火来得快去得也快，麻烦的是善后——每次都要为三分钟的爆发道歉三天。",
+  sw:"被逼到墙角", triggers:["被反复挑衅","被误会还解释不清","累到极限还被加活"],
+  brakes:["爆发前先离场三分钟，喝口水再回来谈。","把“我忍你很久了”提前拆成小提醒，别攒大招。","道歉要快，但更要记得：下次在额度用完前先喊停。"],
+  grad:["#e6511d","#8f2408"], ghost:"燃"},
+ {key:"roller", name:"BPD", grade:"B 级", level:"潜在风险", rare:"约 15.1%",
+  quote:"“你一沉默，我心里就开始播放离别预告片。”",
+  desc:"名字借的是网络热词，不是临床判断。你的情绪像坐过山车：开心时能点亮全场，低落时谁都不想理；最怕的不是吵架，是对方突然变冷。感受力强是天赋，问题是车速太快，身边的人经常没系安全带就被甩出去了。",
+  sw:"被一句话击中", triggers:["对方语气变了","深夜刷到扎心内容","期待落空"],
+  brakes:["情绪上头时先不做决定、不发长消息，睡一觉再说。","给亲近的人发个“今日天气”：晴、多云还是暴雨。","规律作息是过山车最便宜的减速带。"],
+  grad:["#8b74c9","#4a3578"], ghost:"浪"},
+ {key:"submissive", name:"抖 M", grade:"B 级", level:"潜在风险", rare:"约 18.9%",
+  quote:"“被你拿捏的时候，我反而最安心。”",
+  desc:"你太怕冲突，也太在意别人的感受，于是习惯先让步：吃什么随便、去哪都行、活我来干。被强势的人带着走，你反而觉得踏实。好相处是你的优点，但让得太久，你会慢慢找不到自己的声音。",
+  sw:"怕对方不高兴", triggers:["被强势的人安排","不好意思拒绝","关系出现裂痕"],
+  brakes:["从小事开始练习说“我想要这个”，天不会塌。","拒绝时不用解释太多，“这次不行”就够了。","记住：真正的关系，经得起你表达意见。"],
+  grad:["#e09a8d","#9c5a4e"], ghost:"M"}
+];
+var BYKEY={}; TYPES.forEach(function(t){BYKEY[t.key]=t;});
+
+/* 每题 4 个选项：t 文案，s 计分(主2分/副1分)，d 强度1-3 */
+var QUESTIONS=[
+ {q:"朋友聚会，你发现自己被晾在了一边，你会？",o:[
+  {t:"表面刷手机，心里反复想是不是我做错了什么",s:{self:2,submissive:1},d:2},
+  {t:"找个话题把注意力抢回来，不能没存在感",s:{spotlight:2,dominant:1},d:2},
+  {t:"默默记下谁冷落了你，以后慢慢算",s:{schemer:2,control:1},d:2},
+  {t:"越想越火，找个借口直接走人",s:{explosive:2,roller:1},d:3}]},
+ {q:"喜欢的人半天没回消息，你的内心戏是？",o:[
+  {t:"脑补他正和别人聊得火热，越想越坐不住",s:{yandere:2,roller:1},d:3},
+  {t:"一会儿想拉黑，一会儿想主动道歉",s:{roller:2,yandere:1},d:2},
+  {t:"连发几条把节奏夺回来，不能被晾着",s:{dominant:2,control:1},d:2},
+  {t:"告诉自己别作，难受也自己消化",s:{self:2,submissive:1},d:1}]},
+ {q:"团队方案和你想的完全不一样，你会？",o:[
+  {t:"先按我的框架来，关键处我来拍板",s:{dominant:2,control:1},d:3},
+  {t:"表面配合，私下把每个环节都盯紧",s:{control:2,schemer:1},d:2},
+  {t:"谁的方案被夸，我就想证明我的更好",s:{spotlight:2,dominant:1},d:2},
+  {t:"不想吵，听大家的吧",s:{submissive:2,self:1},d:1}]},
+ {q:"被人当众开玩笑，有点过分了，你会？",o:[
+  {t:"当场怼回去，气氛冷了也不管",s:{explosive:2,dominant:1},d:3},
+  {t:"笑着接话，心里已经给他记了一笔",s:{schemer:2,control:1},d:2},
+  {t:"回家反复回放，怪自己反应太慢",s:{self:2,roller:1},d:2},
+  {t:"情绪一下上头，差点当场掉眼泪",s:{roller:2,self:1},d:2}]},
+ {q:"旅行计划临时全变了，你的第一反应？",o:[
+  {t:"立刻重排路线，时间表精确到小时",s:{control:2,dominant:1},d:2},
+  {t:"只要大家开心，我去哪都行",s:{submissive:2,self:1},d:1},
+  {t:"烦躁值拉满，想当场取消整个行程",s:{explosive:2,roller:1},d:3},
+  {t:"嘴上说没事，晚上越想越委屈",s:{self:2,submissive:1},d:2}]},
+ {q:"你的好朋友有了新圈子，经常不带你，你会？",o:[
+  {t:"想知道他们聊什么，有没有提到你",s:{yandere:2,control:1},d:3},
+  {t:"怕被落下，拼命在群里刷存在感",s:{spotlight:2,yandere:1},d:2},
+  {t:"表面大方，心里开始给友谊重新排名",s:{schemer:2,self:1},d:2},
+  {t:"情绪忽上忽下，今天亲近明天疏远",s:{roller:2,yandere:1},d:2}]},
+ {q:"排队时有人明目张胆插队，你会？",o:[
+  {t:"直接提醒，声音不大但一步不让",s:{dominant:2,control:1},d:2},
+  {t:"忍了，但一路都在生自己的闷气",s:{self:2,submissive:1},d:1},
+  {t:"当场开怼，越说越激动",s:{explosive:2,dominant:1},d:3},
+  {t:"记下他的样子，心想下次别落我手里",s:{schemer:2,explosive:1},d:2}]},
+ {q:"发了动态，半天没人点赞，你会？",o:[
+  {t:"反复刷新，怀疑自己是不是不讨喜",s:{self:2,spotlight:1},d:2},
+  {t:"删掉重发，换个更抓眼的标题和图",s:{spotlight:2,control:1},d:2},
+  {t:"给没点赞的朋友也冷处理几天",s:{schemer:2,yandere:1},d:2},
+  {t:"心情瞬间掉到谷底，什么都不想干",s:{roller:2,self:1},d:2}]},
+ {q:"对象（或暧昧对象）和异性聊得挺热，你会？",o:[
+  {t:"想看聊天记录，确认自己才是第一位",s:{yandere:2,control:1},d:3},
+  {t:"把边界规定好：什么能聊，什么不能",s:{control:2,dominant:1},d:3},
+  {t:"先冷下来让他来哄，主动权在我手里",s:{dominant:2,schemer:1},d:2},
+  {t:"不敢问，怕问了显得自己小气",s:{submissive:2,self:1},d:1}]},
+ {q:"工作或作业被临时加量，还很急，你会？",o:[
+  {t:"不好意思拒绝，通宵硬扛下来",s:{submissive:2,self:1},d:2},
+  {t:"把任务拆开分配，谁都别想摸鱼",s:{dominant:2,control:1},d:2},
+  {t:"情绪先崩一下，哭完再继续干",s:{roller:2,self:1},d:2},
+  {t:"表面答应，转头想办法把活推回去",s:{schemer:2,submissive:1},d:2}]},
+ {q:"朋友借的钱迟迟不还，你会？",o:[
+  {t:"不好意思催，自己省吃俭用扛着",s:{self:2,submissive:1},d:1},
+  {t:"设好还款日期，到点准时提醒",s:{control:2,dominant:1},d:2},
+  {t:"话里有话点他，看他能装到什么时候",s:{schemer:2,spotlight:1},d:2},
+  {t:"直接摊牌：不还，这朋友就别做了",s:{explosive:2,dominant:1},d:3}]},
+ {q:"比赛或考试输给了熟人，你会？",o:[
+  {t:"表面恭喜，心里较劲到睡不着",s:{spotlight:2,schemer:1},d:2},
+  {t:"复盘每个细节，下次必须赢回来",s:{dominant:2,control:1},d:2},
+  {t:"觉得自己真没用，越想越低落",s:{self:2,roller:1},d:2},
+  {t:"一会儿释然，一会儿又不甘心",s:{roller:2,spotlight:1},d:1}]},
+ {q:"有个人对你特别特别好，你会？",o:[
+  {t:"想把他留在身边，别对别人也这么好",s:{yandere:2,spotlight:1},d:3},
+  {t:"怕欠人情，赶紧加倍还回去",s:{submissive:2,self:1},d:1},
+  {t:"先观察他图什么，不轻易交底",s:{schemer:2,control:1},d:2},
+  {t:"享受被关注，最好一直这样下去",s:{spotlight:2,yandere:1},d:2}]},
+ {q:"约好的事，对方迟到了四十分钟，你会？",o:[
+  {t:"见面就爆发，新账旧账一起算",s:{explosive:2,roller:1},d:3},
+  {t:"冷着脸，让他自己意识到问题",s:{dominant:2,schemer:1},d:2},
+  {t:"以后约他都提前确认三遍",s:{control:2,yandere:1},d:2},
+  {t:"说没关系，心里委屈了一整天",s:{self:2,submissive:1},d:2}]},
+ {q:"群聊里大家在聊你完全不懂的话题，你会？",o:[
+  {t:"硬插一句，把注意力拉回自己身上",s:{spotlight:2,dominant:1},d:2},
+  {t:"默默潜水，回家补课，下次惊艳所有人",s:{schemer:2,self:1},d:1},
+  {t:"跟着附和，不想显得不合群",s:{submissive:2,spotlight:1},d:1},
+  {t:"越看越烦，直接退群或开静音",s:{explosive:2,roller:1},d:2}]},
+ {q:"重要决定拿不定主意时，你更像？",o:[
+  {t:"列利弊表加时间线，算清楚再动",s:{control:2,schemer:1},d:1},
+  {t:"听最信任的人的，他说行就行",s:{submissive:2,yandere:1},d:1},
+  {t:"心情好时想冲，心情差时想逃",s:{roller:2,explosive:1},d:2},
+  {t:"先做了再说，错了再改",s:{dominant:2,explosive:1},d:2}]},
+ {q:"被误会了，怎么解释都说不清，你会？",o:[
+  {t:"越解释越激动，最后直接吵起来",s:{explosive:2,roller:1},d:3},
+  {t:"不解释了，让时间证明，但这笔账我记着",s:{schemer:2,self:1},d:2},
+  {t:"反复想是不是自己表达有问题",s:{self:2,submissive:1},d:2},
+  {t:"想拉所有人站队，证明我是对的",s:{spotlight:2,dominant:1},d:2}]},
+ {q:"特别想要的东西限量发售，你会？",o:[
+  {t:"找各种渠道也要拿下，势在必得",s:{dominant:2,yandere:1},d:3},
+  {t:"刷新到凌晨，手抖也要抢到",s:{yandere:2,control:1},d:3},
+  {t:"抢不到就说不稀罕，其实惦记很久",s:{self:2,spotlight:1},d:1},
+  {t:"心情大起大落，一整天都不顺",s:{roller:2,explosive:1},d:2}]},
+ {q:"朋友突然说：你最近好像变了。你会？",o:[
+  {t:"追问到底哪里变了，是不是不喜欢我了",s:{yandere:2,roller:1},d:2},
+  {t:"笑笑带过，心里开始慢慢疏远他",s:{schemer:2,control:1},d:2},
+  {t:"立刻反思，是不是我做得不够好",s:{self:2,submissive:1},d:2},
+  {t:"我变没变，我自己说了算",s:{dominant:2,spotlight:1},d:2}]},
+ {q:"深夜 emo 的时候，你最像哪种？",o:[
+  {t:"把聊天记录翻到最早，越翻越清醒",s:{yandere:2,self:1},d:2},
+  {t:"想给所有人发小作文，发完又想撤回",s:{roller:2,spotlight:1},d:2},
+  {t:"制定明天逆袭计划，精确到分钟",s:{control:2,dominant:1},d:1},
+  {t:"谁都不想理，天亮了再装没事",s:{self:2,explosive:1},d:1}]}
+];
+
+var $=function(id){return document.getElementById(id);};
+var answers=new Array(QUESTIONS.length).fill(-1);
+var cur=0, result=null, advancing=false;
+
+function grad(t){return "linear-gradient(160deg,"+t.grad[0]+","+t.grad[1]+")";}
+function show(id){["home","quiz","result"].forEach(function(x){$(x).classList.toggle("hidden",x!==id);});
+  window.scrollTo(0,0);}
+
+/* home grid */
+var grid=$("grid");
+TYPES.forEach(function(t){
+  var b=document.createElement("button");
+  b.className="pcard"; b.style.background=grad(t); b.setAttribute("data-ghost",t.ghost);
+  b.setAttribute("aria-label","查看"+t.name);
+  b.innerHTML='<span class="grade">◆ '+t.grade+' '+t.level+'</span>'+
+    '<span class="pname'+(t.name.length>4?' long':'')+'">'+t.name+'</span>'+
+    '<span class="rare">娱乐稀有度 '+t.rare+'</span>'+
+    '<span class="quote">'+t.quote+'</span><span class="pfoot">你藏着哪种危险人格</span>';
+  b.onclick=function(){openSheet(t);};
+  grid.appendChild(b);
+});
+function openSheet(t){
+  $("sheet").style.background=grad(t);
+  $("sGrade").textContent="◆ "+t.grade+" "+t.level;
+  $("sName").textContent=t.name;
+  $("sRare").textContent="娱乐稀有度 "+t.rare+"（娱乐设定，非真实比例）";
+  $("sQuote").textContent=t.quote;
+  $("sDesc").textContent=t.desc;
+  $("mask").classList.remove("hidden");
+}
+$("sheetClose").onclick=function(){$("mask").classList.add("hidden");};
+$("mask").addEventListener("click",function(e){if(e.target===$("mask"))$("mask").classList.add("hidden");});
+$("sheetGo").onclick=function(){$("mask").classList.add("hidden");startQuiz();};
+
+/* quiz */
+function startQuiz(){
+  answers=new Array(QUESTIONS.length).fill(-1); cur=0; show("quiz"); renderQ();
+}
+$("startBtn").onclick=startQuiz;
+function renderQ(){
+  var q=QUESTIONS[cur];
+  $("qNow").textContent=cur+1;
+  $("barFill").style.width=(cur/QUESTIONS.length*100)+"%";
+  $("qText").textContent=q.q;
+  $("backBtn").disabled=cur===0;
+  var box=$("opts"); box.innerHTML="";
+  q.o.forEach(function(opt,i){
+    var b=document.createElement("button");
+    b.className="opt"+(answers[cur]===i?" sel":"");
+    b.innerHTML='<span class="letter">'+"ABCD"[i]+'</span><span>'+opt.t+'</span>';
+    b.onclick=function(){
+      if(advancing)return; advancing=true;
+      answers[cur]=i;
+      var all=box.children;
+      for(var j=0;j<all.length;j++)all[j].classList.toggle("sel",j===i);
+      $("barFill").style.width=((cur+1)/QUESTIONS.length*100)+"%";
+      setTimeout(function(){
+        advancing=false;
+        if(cur<QUESTIONS.length-1){cur++;renderQ();}
+        else finish();
+      },240);
+    };
+    box.appendChild(b);
+  });
+}
+$("backBtn").onclick=function(){if(cur>0&&!advancing){cur--;renderQ();}};
+
+/* scoring */
+function finish(){
+  var score={},total=0,intensity=0;
+  TYPES.forEach(function(t){score[t.key]=0;});
+  answers.forEach(function(ai,qi){
+    var opt=QUESTIONS[qi].o[ai]; intensity+=opt.d;
+    Object.keys(opt.s).forEach(function(k){score[k]+=opt.s[k];total+=opt.s[k];});
+  });
+  var ranked=TYPES.map(function(t){return {t:t,s:score[t.key],pct:Math.round(score[t.key]/total*100)};})
+    .sort(function(a,b){return b.s-a.s;});
+  var main=ranked[0], hidden=ranked[1];
+  var danger=Math.round(38+(intensity-QUESTIONS.length)/(QUESTIONS.length*2)*52
+    + Math.min(6,main.pct/6));
+  danger=Math.max(42,Math.min(97,danger));
+  result={main:main,hidden:hidden,ranked:ranked,danger:danger};
+  renderResult(); show("result");
+}
+function renderResult(){
+  var m=result.main.t,h=result.hidden.t;
+  var card=$("rcard"); card.style.background=grad(m); card.setAttribute("data-ghost",m.ghost);
+  $("rGrade").textContent="◆ "+m.grade+" "+m.level;
+  $("rName").textContent=m.name;
+  $("rRare").textContent="娱乐稀有度 "+m.rare+"（娱乐设定，非真实人口比例）";
+  $("rQuote").textContent=m.quote;
+  $("rDanger").textContent=result.danger;
+  $("rDangerBar").style.width=result.danger+"%";
+  $("rSwitch").textContent=m.sw;
+  $("rDesc").textContent=m.desc;
+  $("rTrig").innerHTML=m.triggers.map(function(x){return "<span>"+x+"</span>";}).join("");
+  $("rComp").innerHTML=result.ranked.slice(0,5).map(function(r){
+    return '<div class="comp-row"><span class="cn">'+r.t.name+'</span>'+
+      '<span class="cb"><i style="width:'+Math.max(4,r.pct*2.6)+'%;background:'+r.t.grad[0]+'"></i></span>'+
+      '<span class="cp">'+r.pct+'%</span></div>';
+  }).join("");
+  var hc=$("hiddenCard"); hc.style.background=grad(h);
+  $("hGrade").textContent="◆ "+h.grade+" "+h.level;
+  $("hName").textContent=h.name;
+  $("hQuote").textContent=h.quote;
+  $("hDesc").textContent="平时藏得很好，一旦「"+h.sw+"」，这一面就会接管你。它占了你成分的 "+result.hidden.pct+"%，主开关失灵时，它就是备用的那个。";
+  $("rBrakes").innerHTML=m.brakes.map(function(x){return "<li>"+x+"</li>";}).join("");
+}
+$("againBtn").onclick=startQuiz;
+
+/* copy */
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2400);
+}
+$("copyBtn").onclick=function(){
+  if(!result)return;
+  var m=result.main.t,h=result.hidden.t;
+  var text="测了《你的危险人格开关》，我是【"+m.name+"】（"+m.grade+" "+m.level+"），危险指数 "+result.danger+"。\n"+
+    m.quote+"\n隐藏开关是【"+h.name+"】，主开关一碰就炸："+m.sw+"。\n"+
+    "九大隐藏危险人格，你是哪一种？（趣味娱乐，非心理诊断）";
+  function done(){toast("配文已复制，去发吧");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});
+  }else{fallbackCopy(text);done();}
+};
+function fallbackCopy(text){
+  var ta=document.createElement("textarea"); ta.value=text;
+  ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+  ta.select(); try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* save card (canvas) */
+function wrap(ctx,text,x,y,maxW,lh){
+  var chars=text.split(""),line="",yy=y;
+  for(var i=0;i<chars.length;i++){
+    var test=line+chars[i];
+    if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line,x,yy);line=chars[i];yy+=lh;}
+    else line=test;
+  }
+  if(line)ctx.fillText(line,x,yy);
+  return yy+lh;
+}
+function drawCard(){
+  var m=result.main.t,h=result.hidden.t;
+  var c=document.createElement("canvas"); c.width=1080; c.height=1440;
+  var x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,300,1440);
+  g.addColorStop(0,m.grad[0]); g.addColorStop(1,m.grad[1]);
+  x.fillStyle=g; x.fillRect(0,0,1080,1440);
+  x.fillStyle="rgba(255,255,255,.10)";
+  x.font='900 460px "Songti SC","STSong",serif'; x.textAlign="right";
+  x.fillText(m.ghost,1120,520); x.textAlign="left";
+  x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=2;
+  x.strokeRect(36,36,1008,1368);
+  var serif='"Songti SC","STSong","Noto Serif SC",serif';
+  var sans='"PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillStyle="#fff";
+  x.font="34px "+sans; x.fillText("◆ "+m.grade+" "+m.level,84,140);
+  x.font='900 150px '+serif; x.fillText(m.name,80,320);
+  x.font="32px "+sans; x.fillStyle="rgba(255,255,255,.88)";
+  x.fillText("娱乐稀有度 "+m.rare+"（娱乐设定，非真实比例）",84,386);
+  x.fillStyle="#fff"; x.font='italic 600 46px '+serif;
+  var y=wrap(x,m.quote,84,520,900,72);
+  y+=56;
+  x.strokeStyle="rgba(255,255,255,.4)"; x.beginPath(); x.moveTo(84,y-40); x.lineTo(996,y-40); x.stroke();
+  x.font="30px "+sans; x.fillStyle="rgba(255,255,255,.88)";
+  x.fillText("危 险 指 数",84,y+16);
+  x.font='900 130px '+serif; x.fillStyle="#fff";
+  x.fillText(String(result.danger),80,y+150);
+  var bw=560,bx=400,by=y+96;
+  x.fillStyle="rgba(0,0,0,.30)"; roundRect(x,bx,by,bw,22,11); x.fill();
+  x.fillStyle="#fff"; roundRect(x,bx,by,bw*result.danger/100,22,11); x.fill();
+  y+=230;
+  x.font="38px "+sans;
+  y=wrap(x,"主开关："+m.sw,84,y,900,58);
+  y=wrap(x,"隐藏开关："+h.name+"（"+h.grade+"）",84,y+6,900,58);
+  y+=34;
+  x.font="30px "+sans; x.fillStyle="rgba(255,255,255,.88)";
+  x.fillText("成 分 占 比",84,y); y+=26;
+  result.ranked.slice(0,3).forEach(function(r){
+    y+=58; x.fillStyle="#fff"; x.font="36px "+sans;
+    x.fillText(r.t.name,84,y);
+    x.fillStyle="rgba(0,0,0,.30)"; roundRect(x,380,y-30,440,20,10); x.fill();
+    x.fillStyle="#fff"; roundRect(x,380,y-30,440*Math.min(1,r.pct/38),20,10); x.fill();
+    x.font="34px "+sans; x.fillText(r.pct+"%",846,y);
+  });
+  x.textAlign="center"; x.fillStyle="rgba(255,255,255,.92)";
+  x.font='700 38px '+serif;
+  x.fillText("你的危险人格开关",540,1310);
+  x.font="26px "+sans; x.fillStyle="rgba(255,255,255,.75)";
+  x.fillText("九大隐藏危险人格，你是哪一种 趣味娱乐，非心理诊断",540,1362);
+  return c;
+}
+function roundRect(x,px,py,w,h,r){
+  x.beginPath();
+  x.moveTo(px+r,py); x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r);
+  x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath();
+}
+$("saveBtn").onclick=function(){
+  if(!result)return;
+  var canvas=drawCard();
+  canvas.toBlob(function(blob){
+    if(!blob){showSaveOverlay(canvas);return;}
+    var file=null;
+    try{file=new File([blob],"danger-personality.png",{type:"image/png"});}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+      navigator.share({files:[file],title:"你的危险人格开关"}).then(function(){
+        toast("在分享菜单里选「存储图像」进相册");
+      },function(err){
+        if(err&&err.name==="AbortError")return;
+        showSaveOverlay(canvas);
+      });
+    }else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
+      showSaveOverlay(canvas);
+    }else{
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob); a.download="danger-personality.png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      toast("结果卡已下载");
+    }
+  },"image/png");
+};
+function showSaveOverlay(canvas){
+  $("saveImg").src=canvas.toDataURL("image/png");
+  $("saveOv").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+$("saveClose").onclick=function(){$("saveOv").classList.add("hidden");};
+</script>
+</body>
+</html>
